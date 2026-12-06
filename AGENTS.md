@@ -16,8 +16,11 @@ You need Python 3.10 or later and Node.js 18 or later.
    `pip install -e ".[dev]"`
 4. Install the frontend packages: `npm --prefix frontend ci`
 5. Build the frontend into `frontend/dist`: `npm --prefix frontend run build`
-6. Run the tests: `pytest`
-7. Start the app: `boardroom serve`. Then open `http://127.0.0.1:8000`.
+6. Run the tests: `pytest -q`. Success is `2 failed, 287 passed`. The 2 failures
+   are a known bug (issue #3, see "Tests, lint and types").
+7. Read "Bind the server to localhost only" and "Paid calls" below. In the UI, a
+   meeting start and a key check can cost money.
+8. Start the app: `boardroom serve`. Then open `http://127.0.0.1:8000`.
 
 Run every command from the repo root. In each new shell, activate the venv again
 (step 2). The editable install (`-e`) uses the code in `src/boardroom` directly,
@@ -75,8 +78,12 @@ approval before any call to them.
 
 Activate the venv first.
 
-- Tests: `pytest`. The suite has about 289 tests. The tests use fakes for the LLM,
-  web search and HTTP calls. They need no API key and no network.
+- Tests: `pytest -q`. A clean install gives `2 failed, 287 passed`. The 2 known
+  failures are `test_pipeline_runs_full_chain` and
+  `test_pipeline_handles_connector_errors_gracefully` in
+  `tests/test_knowledge/test_pipeline.py` (issue #3). Any other failure means the
+  setup is broken. The tests use fakes for the LLM, web search and HTTP calls.
+  They need no API key and no network.
 - Format: `black src tests`. Some files do not match the black format, so
   `black --check` fails on a clean checkout.
 - Types: `mypy` (settings in `pyproject.toml`). It reports errors on a clean
